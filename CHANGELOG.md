@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Pipelines (preview): see why an Azure Data Factory or Databricks Workflows run failed, without leaving SparkEmUp. It reads with your Azure sign-in, or a Databricks Spark target's own token, and changes nothing in your factories or jobs.
+  - In the Azure sidebar, Resources now lists data factories. "Watch pipelines…" on one adds it to a new Pipelines section, with a name and an environment (dev, test or prod, shown as a coloured chip). Settings → Spark targets has "Job runs…" for a Databricks target's workspace.
+  - The Pipelines section opens a factory or workspace on its pipelines, each with its last run's status, and a pipeline on its runs.
+  - The Pipelines panel (a status bar button once something is watched) lists every recent run, filtered by time, source, name and status. It refreshes itself, and can open in a window of its own.
+  - A run opens in a tab. "Why it failed" follows the failure down through child pipelines and the Databricks runs they started to the deepest errors, each with the path to it and its stack trace. Its activities show their figures (such as a Copy's rows), errors, input and output.
+- Editing Parquet data on Databricks (preview): "Edit data…" now works on a Databricks target too, through Databricks commands or Databricks Connect, on DBFS, Unity Catalog volumes and ADLS paths. A Databricks commands notebook's `UPDATE`, `DELETE`, `INSERT INTO` and `MERGE INTO` SQL cells on Parquet become edits too, with the same review before anything is written.
+- `MERGE INTO` on a Parquet dataset becomes an edit, with the rows it updates, deletes and inserts counted in the review. `UPDATE` and `DELETE` can now use a table alias, and `SET` can change a field inside a struct.
+- "Duplicate row…" in Edit mode's row menu opens the row in the Add row dialog with every column filled in, so you can change a key before adding it.
+- Run a program: a jar's main class runs in a JVM of its own, with the active profile's runtime, settings and libraries, from Libraries (a jar's Run…) or the new Runs panel ("Run a program…"). The Runs panel shows each run's output as it comes, with Stop and Run again.
+- Your own Scala projects:
+  - A library jar remembers the file it was added from, and the Libraries tab says when that file has a new build. "Take the new build" copies it in, and "Follow its builds" takes each new one on its own.
+  - Each jar shows the Java version its classes need, marked red when the profile's Spark runs on an older Java.
+  - In a cell's error, the stack trace lines from your own code open at that line in IntelliJ IDEA, VS Code, or the command set in Settings → Libraries. A SQL cell's error now shows the failed job's whole stack trace.
+  - A Spark profile can let a Java debugger attach on a local port.
+- Themes: Dracula, Nord, Solarized Dark, EmUp Light, EmUp Dark and the four Catppuccin themes (Latte, Frappé, Macchiato, Mocha), in Settings → Appearance. The cell editors use each theme's syntax colours.
+- Move a notebook or a folder with "Move to…" or by dragging it in the notebooks tree. A note under the tree says where it went, with Undo.
+- Clicking a cell's type chip (SQL, PYTHON, SCALA, MD) changes the cell's type. Markdown cells have the chip too.
+
+### Changed
+- In an Azure container tab's right-click menu, Preview data, Edit data…, Schema and Register are only offered when Spark has the connection's settings. Otherwise the menu says why at the top.
+- Rename in the notebooks tree only renames. Moving is done with "Move to…".
+
+### Fixed
+- Reading Azure files in Spark failed with Hadoop's `KeyProviderException` when Spark didn't have the connection's settings. It now says why, and so does a SQL query on an Azure path (``SELECT * FROM parquet.`abfss://…` ``), which used to give Spark's generic error.
+- The Runs panel didn't open in a window of its own in the desktop app.
+- In the Azure sidebar's Resources, the type filter grew with long type names and squeezed the search box.
 
 ## [0.2.5] - 2026-10-30
 ### Added
