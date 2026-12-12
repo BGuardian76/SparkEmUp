@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Long menus could reach past the bottom of the window. They now open above their button when there's more room there, and scroll when they're taller than the window.
 - A cell that failed with a Java error such as `StackOverflowError` showed an unreadable gRPC message. It now shows the Java error.
 - A Delta table's Files tab flickered and kept reloading.
+- On Spark 3.5, `CREATE TABLE … AS SELECT` without `USING` made a Hive text table, even with "New tables are Delta" on. It now makes a Parquet table, or a Delta one with that setting, as on Spark 4. Tables made before keep their format.
+- Installing a runtime no longer retries a download address that doesn't have the file: it goes straight to the next one (Apache's main server drops older Spark versions, so the archive is used).
 - Reading Azure files in Spark failed with Hadoop's `KeyProviderException` when Spark didn't have the connection's settings. It now says why, and so does a SQL query on an Azure path (``SELECT * FROM parquet.`abfss://…` ``), which used to give Spark's generic error.
 - The Runs panel didn't open in a window of its own in the desktop app.
 - In the Azure sidebar's Resources, the type filter grew with long type names and squeezed the search box.
