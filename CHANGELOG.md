@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Compare two datasets: "Compare with…" on a file or folder (in Files and the Azure explorer), a Catalog table or view, or a Delta table's version, then pick the second one. Two items selected in Files or Azure compare straight away, the older one as A. The comparison opens in a tab of its own.
+  - It shows both sides' columns and the schema differences, matching columns by name with case ignored. A column whose type changed is compared by value, or strictly with "Strict types". A partitioned folder can be narrowed to some partitions, and a size warning says when a side may not fit in the profile's memory.
+  - Without a key, a quick check counts and fingerprints both sides, then lists the rows added and removed.
+  - With a key (suggested from column names such as `id` or `customer_id`), it also lists the rows modified, with a Changes per column table and examples of old → new values, and the key values that repeat on a side.
+  - A Delta table's history compares a version with the previous one or the current one.
+  - Export copies or saves the summary as Markdown, CSV or JSON, or writes every difference with Spark. "Open as SQL cell" gives the comparison's query.
+  - Each step runs with progress and Cancel. Closing the tab frees what Spark kept for it.
+- Read options for CSV and Excel files: the Preview tab shows what a file is read with (separator, header, encoding, quote, the Excel sheet…) and where that comes from. Change it to read the file again, and Keep to remember it for that file or its whole folder, local or in Azure storage. A CSV nobody set options for is sniffed for its separator, encoding, quote and header, and an Excel file opens on its first sheet with data. Settings → CSV and Excel sets the defaults. Register, Query in a notebook, Schema and code, and Compare all use the same options.
+- Export to CSV with its options: separator, header, encoding, quoting every value, the text for nulls, and date and timestamp formats, with defaults in Settings → CSV and Excel. "One file" writes a single `.csv` file instead of Spark's folder of parts, on this computer and in Azure storage. An existing file is only replaced when Overwrite is ticked.
+- Resources panel: click the Spark state in the status bar to see what Spark and this computer use, refreshed every 2 seconds, with the last 5 minutes as graphs. It can open in a window of its own.
+  - The computer's memory and CPU, and how much of it Spark, its Python workers and SparkEmUp itself use. Spark's heap, its memory pool and the time it spends cleaning up memory. Running tasks against the profile's task slots. The spill folder's size and its drive's free space.
+  - Kept data, biggest first: the cell results, cached tables and comparisons that hold memory, each with its size. Free them one by one or all at once. On Spark 3.5, cell results are kept by SparkEmUp rather than Spark, and they can be freed the same way. "Clean up" asks Spark to give back memory nothing uses.
+  - A memory meter beside the Spark state shows how full the heap is. It turns red with ⚠ when Spark is short of memory: the heap stays nearly full while it spends much of its time cleaning up.
+  - When a profile asks for much more memory than Spark ever uses, the panel says so and suggests a smaller setting.
+- Why a run failed: when a cell fails because Spark ran out of memory, or because its query plan is too deep for Spark (very long UNION chains, deeply nested expressions), a box under the error says which and why: too many tasks for the memory, a whole big result brought back, a broadcast join, or simply too little memory. "What to change…" opens the profile settings to change, filled in. A cell's Jobs tab now starts with the run's peaks: heap, memory cleanup, tasks at once, and spill.
+- A notice when a new SparkEmUp version is out, with What's new and Download. Nothing is downloaded or installed on its own. About has Check now, and Settings → General can turn the check at startup off. The check goes to GitHub, through the proxy set in Settings → Network.
+- The cell's ⋯ menu has Duplicate (a copy right after the cell) and Clear result.
 - Pipelines (preview): see why an Azure Data Factory or Databricks Workflows run failed, without leaving SparkEmUp. It reads with your Azure sign-in, or a Databricks Spark target's own token, and changes nothing in your factories or jobs.
   - In the Azure sidebar, Resources now lists data factories. "Watch pipelines…" on one adds it to a new Pipelines section, with a name and an environment (dev, test or prod, shown as a coloured chip). Settings → Spark targets has "Job runs…" for a Databricks target's workspace.
   - The Pipelines section opens a factory or workspace on its pipelines, each with its last run's status, and a pipeline on its runs.
@@ -27,10 +44,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clicking a cell's type chip (SQL, PYTHON, SCALA, MD) changes the cell's type. Markdown cells have the chip too.
 
 ### Changed
+- Adding a query to a notebook (from Data preview, Run history, Schema and code, the Catalog and others) brings the notebook to the front with the caret in the new cell. From a Delta table's history, the Delta tab stays in front, with a note that has a Show link.
+- The Spark UI button moved from the status bar to the foot of the activity bar. When Spark can't show its UI, the button is greyed out and its tooltip says why.
+- The cell's ⋯ menu is grouped under Code, Result and Cell and is shorter. Changing the type and moving the cell are left to the cell's header, and Automatic heights became Reset heights in Cell settings.
 - In an Azure container tab's right-click menu, Preview data, Edit data…, Schema and Register are only offered when Spark has the connection's settings. Otherwise the menu says why at the top.
 - Rename in the notebooks tree only renames. Moving is done with "Move to…".
 
 ### Fixed
+- Long menus could reach past the bottom of the window. They now open above their button when there's more room there, and scroll when they're taller than the window.
+- A cell that failed with a Java error such as `StackOverflowError` showed an unreadable gRPC message. It now shows the Java error.
+- A Delta table's Files tab flickered and kept reloading.
 - Reading Azure files in Spark failed with Hadoop's `KeyProviderException` when Spark didn't have the connection's settings. It now says why, and so does a SQL query on an Azure path (``SELECT * FROM parquet.`abfss://…` ``), which used to give Spark's generic error.
 - The Runs panel didn't open in a window of its own in the desktop app.
 - In the Azure sidebar's Resources, the type filter grew with long type names and squeezed the search box.
