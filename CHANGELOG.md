@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-13
 ### Added
 - Compare two datasets: "Compare with…" on a file or folder (in Files and the Azure explorer), a Catalog table or view, or a Delta table's version, then pick the second one. Two items selected in Files or Azure compare straight away, the older one as A. The comparison opens in a tab of its own.
   - It shows both sides' columns and the schema differences, matching columns by name with case ignored. A column whose type changed is compared by value, or strictly with "Strict types". A partitioned folder can be narrowed to some partitions, and a size warning says when a side may not fit in the profile's memory.
